@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GADYS - Forte de São José</title>
+    <link rel="icon" type="image/png" href="/images/logos/logo.png">
     <style>
         * {
             margin: 0;
@@ -24,8 +25,7 @@
         }
         
         .nav {
-            max-width: 1200px;
-            margin: 0 auto;
+            width: 100%;
             padding: 0 2rem;
             display: flex;
             justify-content: space-between;
@@ -103,6 +103,62 @@
         
         .nav-links a:hover {
             background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1000;
+            border-radius: 5px;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .dropdown-content a {
+            color: #333 !important;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+            text-align: center;
+        }
+        
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+            color: #1a237e !important;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
         }
         
         .hero {
@@ -199,9 +255,11 @@
 <body>
     <header class="header">
         <nav class="nav">
-            <img src="/logo.png" alt="GADYS" class="logo" style="background: lightblue; border-radius: 50%; padding: 8px;" />
+            <img src="/images/logos/logo.png" alt="GADYS" class="logo" style="background: lightblue; border-radius: 50%; padding: 8px;" />
             <div style="display: flex; align-items: center; gap: 1rem;">
-                <div class="hamburger">
+                
+                
+                    <div class="hamburger">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -209,10 +267,43 @@
             </div>
             <div class="nav-overlay"></div>
             <ul class="nav-links">
-                <li><a onclick="localStorage.setItem('isLoggedIn', 'true'); window.location.href='/'" href="/">Início</a></li>
-                <li><a href="/amazonas.html">Amazonas</a></li>
-                <li><a href="/amazonas-monumentos.html">Monumentos</a></li>
-                <li><a href="/sobre.html">Sobre</a></li>
+                <li><a href="/">Início</a></li>
+                <li class="dropdown">
+                    <a href="#estados">Estados Brasileiros ▼</a>
+                    <div class="dropdown-content">
+                        <a href="#">Acre</a>
+                        <a href="#">Alagoas</a>
+                        <a href="#">Amapá</a>
+                        <a href="/amazonas.html">Amazonas</a>
+                        <a href="#">Bahia</a>
+                        <a href="#">Ceará</a>
+                        <a href="#">Distrito Federal</a>
+                        <a href="#">Espírito Santo</a>
+                        <a href="#">Goiás</a>
+                        <a href="#">Maranhão</a>
+                        <a href="#">Mato Grosso</a>
+                        <a href="#">Mato Grosso do Sul</a>
+                        <a href="#">Minas Gerais</a>
+                        <a href="#">Pará</a>
+                        <a href="#">Paraíba</a>
+                        <a href="#">Paraná</a>
+                        <a href="#">Pernambuco</a>
+                        <a href="#">Piauí</a>
+                        <a href="#">Rio de Janeiro</a>
+                        <a href="#">Rio Grande do Norte</a>
+                        <a href="#">Rio Grande do Sul</a>
+                        <a href="#">Rondônia</a>
+                        <a href="#">Roraima</a>
+                        <a href="#">Santa Catarina</a>
+                        <a href="#">São Paulo</a>
+                        <a href="#">Sergipe</a>
+                        <a href="#">Tocantins</a>
+                    </div>
+                </li>
+                <li><a href="#" onclick="if(localStorage.getItem('isLoggedIn')) window.location.href='/perfil.html'; else { alert('Faça login primeiro!'); window.location.href='/'; }">Meu Perfil</a></li>
+                <li><a href="/mapa.html">Mapa</a></li>
+                <li><a href="/mapa-real-api.html">Mapa</a></li>
+                    <li><a href="/sobre.html">Sobre</a></li>
                 <li><a href="/contato.html">Contato</a></li>
             </ul>
         </nav>
@@ -266,6 +357,7 @@
     <footer class="footer">
         <p>&copy; 2025 GADYS. Todos os direitos reservados.</p>
     </footer>
+    
     <script>
         document.querySelector('.hamburger').addEventListener('click', () => {
             document.querySelector('.nav-links').classList.toggle('active');
@@ -276,6 +368,13 @@
             document.querySelector('.nav-links').classList.remove('active');
             document.querySelector('.nav-overlay').classList.remove('active');
         });
+        
+        // Mostrar link admin apenas para administradores
+        document.addEventListener('DOMContentLoaded', function() {
+            const userType = localStorage.getItem('userType');
+            if (userType === 'adm') {
+                document.getElementById('adminLink').style.display = 'block';
+            }
+        });
     </script>
-</body>
-</html>
+<script type="text/javascript">

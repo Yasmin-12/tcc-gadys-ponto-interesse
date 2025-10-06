@@ -14,8 +14,7 @@
 }
 
 .nav {
-  max-width: 1200px;
-  margin: 0 auto;
+  width: 100%;
   padding: 0 2rem;
   display: flex;
   justify-content: space-between;
@@ -145,6 +144,7 @@
   text-decoration: none;
   display: block;
   transition: background-color 0.3s;
+  text-align: center;
 }
 
 .dropdown-content a::before {

@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Login.css'
+import authService from './services/authService'
 
-function Login({ onLogin }) {
+function Login({ onLogin, isAdminAccess = false }) {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [userType, setUserType] = useState('usuario')
+  const [userType, setUserType] = useState(isAdminAccess ? 'adm' : 'usuario')
   const [isRegister, setIsRegister] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [name, setName] = useState('')
@@ -14,36 +17,22 @@ function Login({ onLogin }) {
     
     if (isRegister) {
       if (email && password && password === confirmPassword && name) {
-        try {
-          const response = await fetch('http://localhost:3001/api/usuarios', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              nome: name,
-              email: email,
-              senha: password,
-              tipoUsuario: userType
-            })
-          })
-          
-          if (response.ok) {
-            alert('Cadastro realizado com sucesso!')
-            setIsRegister(false)
-          } else {
-            const error = await response.json()
-            alert(error.error || 'Erro ao cadastrar')
-          }
-        } catch (error) {
-          // Fallback localStorage
-          let registeredUsers = JSON.parse(localStorage.getItem('registeredUsers')) || []
-          if (registeredUsers.find(user => user.email === email)) {
-            alert('Este email já está cadastrado!')
-            return
-          }
-          registeredUsers.push({ name, email, password, userType })
-          localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers))
-          alert('Cadastro realizado localmente!')
+        const result = await authService.register({
+          nome: name,
+          email,
+          senha: password,
+          tipoUsuario: userType
+        })
+        
+        if (result.success) {
+          alert('Cadastro realizado com sucesso!')
           setIsRegister(false)
+          setEmail('')
+          setPassword('')
+          setConfirmPassword('')
+          setName('')
+        } else {
+          alert(result.error || 'Erro no cadastro')
         }
       } else if (password !== confirmPassword) {
         alert('Senhas não coincidem!')
@@ -52,37 +41,14 @@ function Login({ onLogin }) {
       }
     } else {
       if (email && password) {
-        try {
-          const response = await fetch('http://localhost:3001/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              email: email,
-              senha: password,
-              tipoUsuario: userType
-            })
-          })
-          
-          const result = await response.json()
-          
-          if (response.ok && result.success) {
-            onLogin(result.user.TipoUsuario, result.user.Nome)
-          } else {
-            alert(result.error || 'Credenciais inválidas!')
-          }
-        } catch (error) {
-          // Fallback para login offline
-          if (email === 'yasmincunegundes25@gmail.com' && password === 'Cun*1925' && userType === 'adm') {
-            onLogin('adm', 'Yasmin')
-          } else {
-            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers')) || []
-            const user = registeredUsers.find(user => user.email === email && user.password === password && user.userType === userType)
-            if (user) {
-              onLogin(user.userType, user.name)
-            } else {
-              alert('Servidor indisponível ou credenciais inválidas!')
-            }
-          }
+        const result = await authService.login(email, password)
+        
+        if (result.success) {
+          if (onLogin) onLogin(result.user.tipoUsuario, result.user.nome)
+          alert('Login realizado com sucesso!')
+          navigate('/perfil')
+        } else {
+          alert(result.error || 'Credenciais inválidas!')
         }
       }
     }
@@ -91,16 +57,18 @@ function Login({ onLogin }) {
   return (
     <div className="login-container">
       <div className="login-form">
-        <img src="/logo.png" alt="GADYS" className="login-logo" />
+        <img src="/images/logos/logo.png" alt="GADYS" className="login-logo" />
         <h2>{isRegister ? 'Cadastrar' : 'Bem-vindo'}</h2>
         <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Digite seu nome"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
+          {isRegister && (
+            <input
+              type="text"
+              placeholder="Digite seu nome"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          )}
           <input
             type="email"
             placeholder="Digite seu email"
@@ -124,22 +92,26 @@ function Login({ onLogin }) {
               required
             />
           )}
-          <select
-            value={userType}
-            onChange={(e) => setUserType(e.target.value)}
-            className="user-type-select"
-          >
-            <option value="usuario">Usuário</option>
-            <option value="adm">Administrador</option>
-          </select>
+          {!isRegister && (
+            <select
+              value={userType}
+              onChange={(e) => setUserType(e.target.value)}
+              className="user-type-select"
+            >
+              {!isAdminAccess && <option value="usuario">Usuário</option>}
+              <option value="adm">Administrador</option>
+            </select>
+          )}
           <button type="submit">{isRegister ? 'Cadastrar' : 'Entrar'}</button>
         </form>
-        <p className="toggle-form">
-          {isRegister ? 'Já tem conta?' : 'Não tem conta?'}
-          <span onClick={() => setIsRegister(!isRegister)}>
-            {isRegister ? ' Entrar' : ' Cadastrar-se'}
-          </span>
-        </p>
+        {!isAdminAccess && (
+          <p className="toggle-form">
+            {isRegister ? 'Já tem conta?' : 'Não tem conta?'}
+            <span onClick={() => setIsRegister(!isRegister)}>
+              {isRegister ? ' Entrar' : ' Cadastrar-se'}
+            </span>
+          </p>
+        )}
       </div>
     </div>
   )

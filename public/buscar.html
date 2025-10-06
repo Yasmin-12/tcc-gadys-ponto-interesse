@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GADYS - Buscar Locais</title>
+    <link rel="icon" type="image/png" href="/images/logos/logo.png">
     <link rel="stylesheet" href="/rating-styles.css">
     <style>
         * {
@@ -238,12 +239,13 @@
 <body>
     <header class="header">
         <nav class="nav">
-            <img src="/logo.png" alt="GADYS" class="logo" style="background: lightblue; border-radius: 50%; padding: 8px;" />
+            <img src="/images/logos/logo.png" alt="GADYS" class="logo" style="background: lightblue; border-radius: 50%; padding: 8px;" />
             <ul class="nav-links">
                 <li><a href="/">Início</a></li>
                 <li><a href="/amazonas.html">Amazonas</a></li>
-                <li><a href="/buscar.html">Buscar</a></li>
-                <li><a href="#" onclick="toggleTheme()" id="themeToggle">🌙</a></li>
+                <li><a href="#" style="color: #ccc; cursor: not-allowed;">Buscar (atual)</a></li>
+                <li><a href="/mapa-real-api.html">Mapa</a></li>
+                    <li><a href="#" onclick="toggleTheme()" id="themeToggle">🌙</a></li>
             </ul>
         </nav>
     </header>
@@ -392,5 +394,4 @@
             document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
         };
     </script>
-</body>
-</html>
+<script type="text/javascript">
